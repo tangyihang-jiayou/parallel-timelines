@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>平行时空 · 完整版</title>
+<style>
+  :root{
+    --bg:#080b14; --bg2:#0c1020;
+    --panel:rgba(255,255,255,.025); --panel-line:rgba(255,255,255,.07);
+    --ink:#e9e7e0; --ink-soft:#b9bccb; --ink-dim:#717688;
+    --amber:#edb96f; --amber-bright:#f4cd8c; --amber-deep:#c2904a;
+    --steel:#6c7da0; --steel-dim:#4a546e;
+    --red:#d98a72;
+    --serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif SC",serif;
+    --sans:"PingFang SC","PingFang TC",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.95;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative}
+
+  /* ---------- sky ---------- */
+  .sky{position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 75% 18%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,.45), transparent),
+      radial-gradient(1px 1px at 88% 55%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1.4px 1.4px at 60% 88%, rgba(255,255,255,.4), transparent),
+      radial-gradient(1px 1px at 12% 82%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1.4px 1.4px at 92% 90%, rgba(255,255,255,.35), transparent),
+      radial-gradient(1px 1px at 33% 12%, rgba(255,255,255,.45), transparent),
+      linear-gradient(180deg, #0a0e1c 0%, var(--bg) 45%, #060812 100%);
+    background-repeat:no-repeat;}
+  .sky::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(1px 1px at 50% 40%, rgba(255,255,255,.3), transparent),
+               radial-gradient(1px 1px at 8% 50%, rgba(255,255,255,.25), transparent),
+               radial-gradient(1px 1px at 67% 33%, rgba(255,255,255,.3), transparent);
+    animation:tw 6s ease-in-out infinite alternate;}
+  @keyframes tw{from{opacity:.3}to{opacity:.9}}
+  .aurora{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;transition:opacity 1.6s ease;
+    background:radial-gradient(60% 40% at 18% 8%, rgba(110,125,160,.20), transparent 70%),
+               radial-gradient(55% 45% at 85% 95%, rgba(237,185,111,.10), transparent 70%);}
+  body.awakened .aurora{opacity:.6;
+    background:radial-gradient(60% 45% at 20% 6%, rgba(237,185,111,.18), transparent 70%),
+               radial-gradient(60% 50% at 82% 96%, rgba(244,205,140,.16), transparent 70%);}
+
+  .wrap{max-width:880px;margin:0 auto;padding:0 26px}
+  .eyebrow{font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--amber);font-weight:600;margin-bottom:26px}
+  .rule{width:46px;height:2px;background:var(--amber);margin:0 0 38px;opacity:.8}
+  .section-tag{font-family:var(--sans);font-size:12px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--ink-dim);font-weight:600;margin-bottom:18px}
+
+  /* ---------- hero ---------- */
+  .hero{min-height:90vh;display:flex;flex-direction:column;justify-content:center;padding:90px 0 60px}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(58px,13vw,132px);line-height:1.02;letter-spacing:.02em;color:#fff}
+  .hero h1 .dim{color:var(--ink-dim);display:block;font-size:.4em;letter-spacing:.04em;margin-top:18px;font-weight:400}
+  .hero .lede{margin-top:40px;font-size:clamp(16px,2.4vw,19px);color:var(--ink-soft);max-width:660px}
+  .hero .lede b{color:var(--ink);font-weight:600}
+  .explore{margin-top:42px;font-family:var(--serif);font-size:26px;color:var(--ink-soft);letter-spacing:.04em}
+  .explore .ing{color:var(--amber)}
+  .cursor{display:inline-block;width:2px;height:.92em;background:var(--amber);margin-left:1px;transform:translateY(2px);animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  body.awakened .cursor{animation:none;opacity:0}
+  body.awakened .explore::after{content:"  ✓ 抵达";color:var(--amber);font-size:.62em;letter-spacing:.1em}
+  .scroll-hint{margin-top:64px;font-size:13px;color:var(--ink-dim);letter-spacing:.08em}
+  .scroll-hint span{display:inline-block;animation:bob 2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(6px)}}
+
+  /* ---------- you are here ---------- */
+  .here{padding:70px 0 80px;border-top:1px solid var(--panel-line)}
+  .here .pin{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.2em;color:var(--amber);
+    border:1px solid rgba(237,185,111,.32);border-radius:30px;padding:6px 16px;margin-bottom:30px}
+  .here .pin .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 rgba(237,185,111,.6);animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(237,185,111,.5)}100%{box-shadow:0 0 0 14px rgba(237,185,111,0)}}
+  .here h2{font-family:var(--serif);font-size:clamp(36px,7vw,60px);color:#fff;line-height:1.1;margin-bottom:30px;letter-spacing:.02em}
+  .here p{font-size:18px;color:var(--ink-soft);max-width:680px}
+  .here p + p{margin-top:22px}
+  .here b{color:var(--ink);font-weight:600}
+  .here .am{color:var(--amber)}
+  .here .empty{font-family:var(--serif);font-size:clamp(22px,4vw,30px);color:var(--steel);margin:30px 0;letter-spacing:.04em}
+  .here .punch{font-family:var(--serif);font-size:clamp(20px,3.4vw,26px);color:var(--amber-bright);line-height:1.5;margin-top:34px;border-left:2px solid var(--amber-deep);padding-left:22px}
+
+  /* ---------- premise ---------- */
+  .premise{padding:30px 0 50px}
+  .premise p{font-size:18px;color:var(--ink-soft);max-width:680px}
+  .premise p + p{margin-top:20px}
+  .premise b{color:var(--ink);font-weight:600}
+
+  /* ---------- section heads ---------- */
+  .lead{padding:70px 0 6px}
+  .lead h2{font-family:var(--serif);font-size:clamp(30px,5.6vw,46px);color:#fff;line-height:1.25;letter-spacing:.02em}
+  .lead h2 .am{color:var(--amber)}
+  .lead p{font-size:18px;color:var(--ink-soft);max-width:680px;margin-top:22px}
+  .lead p b{color:var(--ink);font-weight:600}
+
+  /* ---------- forks ---------- */
+  .forks{padding:30px 0 30px;display:flex;flex-direction:column;gap:28px}
+  .fork{border:1px solid var(--panel-line);background:var(--panel);border-radius:18px;padding:28px 30px 32px;position:relative;overflow:hidden;transition:border-color .6s ease, background .6s ease}
+  .fork::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--steel-dim);transition:background .5s ease, box-shadow .5s ease}
+  .fork[data-state="change"]::before{background:var(--amber);box-shadow:0 0 22px 1px rgba(237,185,111,.45)}
+  .fork[data-state="change"]{border-color:rgba(237,185,111,.28)}
+  .fork.root{background:rgba(237,185,111,.035);border-color:rgba(237,185,111,.18)}
+  .fork-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .fork-num{font-family:var(--serif);font-size:15px;color:var(--ink-dim);border:1px solid var(--panel-line);border-radius:50%;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .fork.root .fork-num{color:var(--amber);border-color:rgba(237,185,111,.4)}
+  .fork h3{font-family:var(--serif);font-size:26px;font-weight:600;color:#fff;letter-spacing:.03em}
+  .fork-tag{font-family:var(--sans);font-size:10.5px;letter-spacing:.34em;color:var(--ink-dim);text-transform:uppercase;font-weight:600;margin-left:2px}
+  .root-badge{margin-left:auto;font-size:11px;letter-spacing:.2em;color:var(--amber);border:1px solid rgba(237,185,111,.35);border-radius:20px;padding:3px 12px;align-self:center}
+  .fork-q{color:var(--ink-soft);font-size:16px;margin-top:13px;font-style:italic;font-family:var(--serif);letter-spacing:.02em}
+  .rail{width:100%;height:44px;margin:20px 0 6px;display:block}
+  .rail .origin{fill:var(--ink-soft)}
+  .rail .ln{fill:none;stroke-width:1.6;transition:stroke .5s ease, opacity .5s ease}
+  .rail .ln-change{stroke:var(--amber);stroke-dasharray:3 4}
+  .rail .ln-still{stroke:var(--steel)}
+  .rail .end-change{fill:var(--amber)} .rail .end-still{fill:var(--steel)}
+  .fork[data-state="still"] .ln-change,.fork[data-state="still"] .end-change{opacity:.22}
+  .fork[data-state="change"] .ln-still,.fork[data-state="change"] .end-still{opacity:.22}
+  .fork[data-state="change"] .ln-change{opacity:1;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-14}}
+  .toggle{display:inline-flex;border:1px solid var(--panel-line);border-radius:30px;padding:4px;gap:4px;margin:8px 0 22px;background:rgba(0,0,0,.25)}
+  .toggle button{font-family:var(--sans);font-size:14px;color:var(--ink-dim);background:none;border:none;cursor:pointer;padding:7px 22px;border-radius:24px;transition:all .35s ease;letter-spacing:.05em}
+  .toggle button.active[data-target="still"]{background:rgba(108,125,160,.18);color:#cfd6e6}
+  .toggle button.active[data-target="change"]{background:rgba(237,185,111,.18);color:var(--amber-bright)}
+  .toggle button:hover{color:var(--ink)}
+  .branches{display:grid}
+  .branch{grid-area:1/1;transition:opacity .55s ease, transform .55s ease}
+  .fork[data-state="still"] .branch-change,.fork[data-state="change"] .branch-still{opacity:0;visibility:hidden;transform:translateY(10px);pointer-events:none}
+  .branch-flag{display:inline-block;font-size:11px;letter-spacing:.22em;font-weight:600;margin-bottom:13px}
+  .branch-still .branch-flag{color:var(--steel)} .branch-change .branch-flag{color:var(--amber)}
+  .vignette{font-size:17px;color:var(--ink-soft);max-width:690px}
+  .branch-change .vignette{color:#dfe2ee}
+  .punch{margin-top:18px;font-family:var(--serif);font-size:20px;letter-spacing:.02em;line-height:1.6}
+  .branch-still .punch{color:var(--steel)} .branch-change .punch{color:var(--amber-bright)}
+  .punch b{font-weight:600}
+  .master{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:20px 0 0}
+  .master button{font-family:var(--sans);font-size:14px;cursor:pointer;border-radius:26px;padding:11px 24px;transition:all .35s ease;letter-spacing:.04em}
+  #light-all{background:var(--amber);color:#1a1206;border:none;font-weight:600}
+  #light-all:hover{background:var(--amber-bright);box-shadow:0 0 26px rgba(237,185,111,.5)}
+  #reset-all{background:none;color:var(--ink-dim);border:1px solid var(--panel-line)}
+  #reset-all:hover{color:var(--ink-soft);border-color:var(--ink-dim)}
+
+  /* ---------- TIMELINE ---------- */
+  .timeline{padding:20px 0 40px}
+  .horizons{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 8px}
+  .horizons button{font-family:var(--sans);background:rgba(255,255,255,.03);border:1px solid var(--panel-line);
+    color:var(--ink-dim);border-radius:30px;padding:9px 18px;cursor:pointer;transition:all .35s ease;text-align:center;line-height:1.3}
+  .horizons button .yr{display:block;font-size:11px;letter-spacing:.1em;opacity:.7}
+  .horizons button .lb{display:block;font-size:14px;font-weight:600;margin-top:1px}
+  .horizons button:hover{color:var(--ink-soft);border-color:var(--ink-dim)}
+  .horizons button.active{background:rgba(237,185,111,.14);border-color:rgba(237,185,111,.45);color:var(--amber-bright)}
+
+  .diverge{width:100%;margin:18px 0 6px;display:block;height:auto}
+  .diverge .axis{stroke:var(--panel-line);stroke-width:1}
+  .diverge .gap{fill:rgba(237,185,111,.06)}
+  .diverge .c-still{fill:none;stroke:var(--steel);stroke-width:2}
+  .diverge .c-change{fill:none;stroke:var(--amber);stroke-width:2.4}
+  .diverge .mk-line{stroke:rgba(255,255,255,.25);stroke-width:1;stroke-dasharray:3 4}
+  .diverge .mk-still{fill:var(--steel)} .diverge .mk-change{fill:var(--amber);filter:drop-shadow(0 0 5px rgba(237,185,111,.9))}
+  .diverge text{font-family:var(--sans)}
+  .diverge .xl{fill:var(--ink-dim);font-size:12px}
+  .diverge .xl.on{fill:var(--amber-bright);font-weight:600}
+  .diverge .note{fill:var(--ink-dim);font-size:11px;font-style:italic}
+  .diverge .ann{fill:var(--steel);font-size:11px} .diverge .ann-am{fill:var(--amber);font-size:11px}
+
+  .stage{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+  .col{border:1px solid var(--panel-line);border-radius:16px;padding:24px 24px 26px;position:relative;background:var(--panel)}
+  .col.still{border-left:3px solid var(--steel)}
+  .col.change{border-left:3px solid var(--amber);background:rgba(237,185,111,.03)}
+  .col .cap{font-size:11px;letter-spacing:.22em;font-weight:600;margin-bottom:14px;text-transform:uppercase}
+  .col.still .cap{color:var(--steel)} .col.change .cap{color:var(--amber)}
+  .col .body{font-size:16.5px;color:var(--ink-soft);transition:opacity .4s ease}
+  .col.change .body{color:#dfe2ee}
+  .col .body .sub{display:block;margin-top:12px;font-family:var(--serif);font-size:17px}
+  .col.still .body .sub{color:var(--steel)} .col.change .body .sub{color:var(--amber-bright)}
+  .col.same{opacity:.92}
+  .tl-caption{margin-top:22px;font-size:16px;color:var(--ink-soft);max-width:740px;
+    border-left:2px solid var(--amber-deep);padding-left:20px;line-height:1.8;transition:opacity .4s ease}
+  .tl-caption b{color:var(--amber-bright);font-weight:600}
+
+  /* ---------- DOMINO ---------- */
+  .domino{padding:30px 0 30px}
+  .steps{margin-top:34px;position:relative;padding-left:6px}
+  .step{position:relative;padding:0 0 30px 38px;border-left:2px solid var(--panel-line)}
+  .step:last-child{border-left-color:transparent}
+  .step .node{position:absolute;left:-9px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--bg2);border:2px solid var(--steel-dim)}
+  .step.warm .node{border-color:var(--amber);background:rgba(237,185,111,.2)}
+  .step .wk{font-size:12px;letter-spacing:.18em;color:var(--ink-dim);text-transform:uppercase;font-weight:600}
+  .step h4{font-family:var(--serif);font-size:22px;color:var(--ink);margin:6px 0 10px;letter-spacing:.02em}
+  .step p{font-size:16px;color:var(--ink-soft);max-width:680px}
+  .step.cliff{border-left-color:rgba(217,138,114,.5)}
+  .step.cliff .node{border-color:var(--red);background:rgba(217,138,114,.22);box-shadow:0 0 16px rgba(217,138,114,.5)}
+  .step.cliff h4{color:var(--red)}
+  .step.cliff .wk{color:var(--red)}
+  .step.cliff .tagline{display:inline-block;margin-top:12px;font-family:var(--serif);font-size:18px;color:var(--red);
+    border:1px solid rgba(217,138,114,.4);border-radius:10px;padding:10px 16px;background:rgba(217,138,114,.06)}
+
+  /* ---------- DEEPEST ---------- */
+  .deepest{padding:80px 0;margin-top:40px;background:linear-gradient(180deg, transparent, rgba(0,0,0,.35) 20%, rgba(0,0,0,.35) 80%, transparent);}
+  .deepest .big-ing{font-family:var(--serif);font-size:clamp(60px,16vw,150px);color:#fff;line-height:1;letter-spacing:.02em;margin:10px 0 6px}
+  .deepest .big-ing .ing{color:var(--amber)}
+  .deepest .big-ing .cur{display:inline-block;width:4px;height:.8em;background:var(--amber);margin-left:3px;transform:translateY(4px);animation:blink 1.1s steps(1) infinite}
+  .deepest .sub{font-size:14px;letter-spacing:.2em;color:var(--ink-dim);margin-bottom:40px}
+  .deepest p{font-size:18px;color:var(--ink-soft);max-width:680px}
+  .deepest p + p{margin-top:22px}
+  .deepest b{color:var(--ink);font-weight:600}
+  .deepest .am{color:var(--amber-bright)}
+  .deepest .key{font-family:var(--serif);font-size:clamp(22px,4vw,30px);color:#fff;line-height:1.5;margin:34px 0;letter-spacing:.02em}
+  .deepest .key .am{color:var(--amber)}
+
+  /* ---------- synthesis + closing ---------- */
+  .synth{padding:80px 0 30px}
+  .synth .big{font-family:var(--serif);font-size:clamp(28px,5vw,42px);line-height:1.4;color:#fff;letter-spacing:.02em}
+  .synth .big .am{color:var(--amber)}
+  .synth p{font-size:18px;color:var(--ink-soft);max-width:700px;margin-top:24px}
+  .synth p b{color:var(--ink);font-weight:600}
+  .chain{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:34px 0 10px;font-family:var(--serif)}
+  .chain .node{border:1px solid var(--panel-line);border-radius:12px;padding:12px 18px;font-size:16px;color:var(--ink-soft)}
+  .chain .node.am{border-color:rgba(237,185,111,.4);color:var(--amber-bright);background:rgba(237,185,111,.05)}
+  .chain .arr{color:var(--ink-dim)}
+  .finale-secret{overflow:hidden;max-height:0;opacity:0;transition:max-height 1.1s ease, opacity 1.1s ease, margin .8s ease;margin-top:0}
+  body.awakened .finale-secret{max-height:300px;opacity:1;margin-top:30px}
+  .finale-secret .box{border:1px solid rgba(237,185,111,.3);background:rgba(237,185,111,.05);border-radius:14px;padding:24px 26px}
+  .finale-secret p{color:var(--amber-bright);margin-top:0} .finale-secret p+p{margin-top:14px;color:var(--ink-soft)}
+
+  .closing{padding:60px 0 36px}
+  .commit{padding:24px 0 120px}
+  .closing .kicker{font-size:13px;letter-spacing:.3em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:28px}
+  .closing .line{font-family:var(--serif);font-size:clamp(26px,5.2vw,42px);line-height:1.45;color:#fff;letter-spacing:.02em}
+  .closing .line em{font-style:normal;color:var(--amber);border-bottom:2px solid rgba(237,185,111,.5)}
+  .closing .coda{margin-top:30px;font-size:18px;color:var(--ink-soft);max-width:700px}
+  .closing .coda b{color:var(--ink)}
+  .sig{margin-top:56px;font-size:13px;color:var(--ink-dim);letter-spacing:.06em;border-top:1px solid var(--panel-line);padding-top:26px}
+
+  /* ---------- progress + section nav ---------- */
+  .progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:50;background:linear-gradient(90deg,var(--amber-deep),var(--amber-bright));box-shadow:0 0 12px rgba(237,185,111,.5);transition:width .12s linear}
+  .nav{position:fixed;right:26px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:15px}
+  .nav a{position:relative;width:10px;height:10px;border-radius:50%;border:1px solid var(--steel-dim);background:transparent;transition:all .3s ease;cursor:pointer;display:block}
+  .nav a:hover{border-color:var(--amber);transform:scale(1.25)}
+  .nav a.on{background:var(--amber);border-color:var(--amber);box-shadow:0 0 10px rgba(237,185,111,.7)}
+  .nav a .lab{position:absolute;right:22px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:12px;letter-spacing:.08em;color:var(--ink-soft);background:rgba(10,14,24,.92);border:1px solid var(--panel-line);border-radius:20px;padding:4px 12px;opacity:0;pointer-events:none;transition:opacity .3s ease}
+  .nav a:hover .lab{opacity:1}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- commitment ---------- */
+  .commit .q{font-family:var(--serif);font-size:clamp(24px,4.4vw,34px);color:#fff;line-height:1.42;letter-spacing:.02em}
+  .commit .q .am{color:var(--amber)}
+  .commit .hint{font-size:16px;color:var(--ink-soft);margin:16px 0 26px;max-width:680px}
+  .chips{display:flex;flex-wrap:wrap;gap:12px}
+  .chip{font-family:var(--sans);font-size:15px;color:var(--ink-soft);background:rgba(255,255,255,.03);border:1px solid var(--panel-line);border-radius:30px;padding:11px 20px;cursor:pointer;transition:all .3s ease}
+  .chip:hover{border-color:var(--amber);color:var(--ink)}
+  .chip.on{background:rgba(237,185,111,.15);border-color:rgba(237,185,111,.5);color:var(--amber-bright)}
+  .chip-input{display:none;margin-top:14px;gap:10px}
+  .chip-input.show{display:flex}
+  .chip-input input{flex:1;max-width:380px;background:rgba(0,0,0,.3);border:1px solid var(--panel-line);border-radius:12px;padding:11px 16px;color:var(--ink);font-family:var(--sans);font-size:15px;outline:none}
+  .chip-input input:focus{border-color:var(--amber)}
+  .chip-input button{background:var(--amber);color:#1a1206;border:none;border-radius:12px;padding:11px 22px;cursor:pointer;font-weight:600;font-family:var(--sans)}
+  .vow{overflow:hidden;max-height:0;opacity:0;transition:max-height .9s ease, opacity .9s ease, margin .6s ease;margin-top:0}
+  .vow.show{max-height:760px;opacity:1;margin-top:32px}
+  .vow .card{border:1px solid rgba(237,185,111,.32);background:linear-gradient(160deg, rgba(237,185,111,.08), rgba(237,185,111,.015));border-radius:18px;padding:30px 32px}
+  .vow .stamp{font-size:12px;letter-spacing:.24em;color:var(--amber);text-transform:uppercase;margin-bottom:16px}
+  .vow .gun{font-family:var(--serif);font-size:clamp(21px,3.8vw,28px);color:#fff;line-height:1.45;margin-bottom:22px}
+  .vow .gun b{color:var(--amber-bright)}
+  .vow ol{list-style:none;counter-reset:v;margin:0 0 22px;padding:0}
+  .vow li{counter-increment:v;position:relative;padding:0 0 15px 38px;color:var(--ink-soft);font-size:16px}
+  .vow li::before{content:counter(v);position:absolute;left:0;top:-2px;width:25px;height:25px;border-radius:50%;border:1px solid rgba(237,185,111,.4);color:var(--amber);font-size:13px;display:flex;align-items:center;justify-content:center;font-family:var(--serif)}
+  .vow li.cliff{color:var(--red)} .vow li.cliff::before{border-color:rgba(217,138,114,.6);color:var(--red)}
+  .vow li b{color:var(--ink)}
+  .vow .seal{font-family:var(--serif);font-size:18px;color:var(--amber-bright);border-top:1px solid rgba(237,185,111,.2);padding-top:20px;line-height:1.65}
+  .vow .seal .date{color:var(--ink-dim);font-size:13px;display:block;margin-top:10px;letter-spacing:.1em}
+
+  @media(max-width:640px){
+    .wrap{padding:0 20px}
+    .fork{padding:24px 20px 28px} .fork h3{font-size:23px}
+    .stage{grid-template-columns:1fr}
+    .root-badge{display:none}
+    .chain{font-size:14px}
+    .nav{display:none}
+    .chip-input input{max-width:none}
+  }
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<div class="aurora"></div>
+<div class="progress" id="progress"></div>
+<nav class="nav" id="nav">
+  <a data-go="s-here"><span class="lab">出发点 · 你在这里</span></a>
+  <a data-go="s-forks"><span class="lab">第一层 · 六个拨杆</span></a>
+  <a data-go="s-time"><span class="lab">第二层 · 时间的复利</span></a>
+  <a data-go="s-domino"><span class="lab">第三层 · 第一块多米诺</span></a>
+  <a data-go="s-deep"><span class="lab">第四层 · 最深的那根线</span></a>
+  <a data-go="s-vow"><span class="lab">现在 · 你的第一枪</span></a>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero"><div class="wrap">
+  <div class="eyebrow">未来传记作者 · 完整版</div>
+  <h1>平行时空<span class="dim">你的下一个十年,不止一条</span></h1>
+  <p class="lede">同一个你,同一座城,<b>同一个有点累的星期二早晨 —— 2026.06.16</b>。<br>
+     往下,我们只改一个东西。然后把时间一路快进到 <b>2036</b>,看它把你写成谁。</p>
+  <div class="explore">探索<span class="ing">ing</span><span class="cursor"></span></div>
+  <div class="scroll-hint"><span>↓ 先看你此刻站在哪</span></div>
+</div></section>
+
+<!-- ============ YOU ARE HERE ============ -->
+<section class="here" id="s-here"><div class="wrap">
+  <div class="pin"><span class="dot"></span>出发点 · 2026.06.16 · 你在这里</div>
+  <h2>先把现在钉住。</h2>
+  <p>所有的平行时空,都从这一个点长出去。所以在写未来之前,我得先诚实地说说你站的地方。</p>
+  <p>此刻,2026 年 6 月。你二十几岁。你的输出曲线,2025 冲到过一个顶,2026 正贴着地面走。你手里有<b>五个上了膛的项目</b> —— 小红书缝隙雷达、商家重做获客、quant-lab,还有两个在脑子里转。每一个都有 PRD、有弹药库、有回测,每一个都很聪明。<span class="am">没有一个,开过枪。</span></p>
+  <p class="empty">你的靶墙是空的。</p>
+  <p>「<b>探索ing</b>」—— 你一万出头粉丝的账号 —— 刚刚塌方。2025 是它的黄金年,攻略一篇接一篇;2026,你停更了。devbox 上还挂着昨晚没看完的任务,屏幕这阵子没真正黑过。</p>
+  <p>你正站在你这十年里,最锋利的一个岔路口上。</p>
+  <p class="punch">它不像岔路口。它看起来就像又一个普通的、有点累的星期二。<br>而这正是它危险的地方 —— 重大的分叉,从不敲锣打鼓地到来。它们伪装成又一个平常的早晨。</p>
+</div></section>
+
+<!-- ============ PREMISE / FORKS LEAD ============ -->
+<section class="lead reveal" id="s-forks"><div class="wrap">
+  <div class="section-tag">第一层 · 六个拨杆</div>
+  <h2>先一个一个地拨。<br>每次只改<span class="am">一个</span>变量,看 2031 怎么分叉。</h2>
+  <p>我没有水晶球,只有一样东西:我看着你这段时间<b>建了什么、又放下了什么</b>。下面六个宇宙,起点完全相同。唯一的不同,是每个里头有一个变量被拨到了另一边。读着别扭的地方,不是我刻薄,是镜子。</p>
+</div></section>
+
+<!-- ============ FORKS ============ -->
+<section class="forks"><div class="wrap" style="display:flex;flex-direction:column;gap:28px">
+
+  <article class="fork root" data-state="still">
+    <div class="fork-head"><span class="fork-num">01</span><h3>完成力 <span class="fork-tag">Completion</span></h3><span class="root-badge">根 变 量</span></div>
+    <p class="fork-q">你能不能熬过它「变无聊」的那一天。</p>
+    <svg class="rail" viewBox="0 0 320 44" preserveAspectRatio="none"><circle class="origin" cx="8" cy="22" r="4"/><path class="ln ln-change" d="M12,22 C130,22 150,7 312,7"/><path class="ln ln-still" d="M12,22 C130,22 150,37 312,37"/><circle class="end end-change" cx="312" cy="7" r="3.5"/><circle class="end end-still" cx="312" cy="37" r="3.5"/></svg>
+    <div class="toggle"><button class="active" data-target="still">不动</button><button data-target="change">改变</button></div>
+    <div class="branches">
+      <div class="branch branch-still"><span class="branch-flag">不动 · 现状继续</span>
+        <p class="vignette">你醒来,先去摸手机,看昨晚那个任务跑完没有 —— 屏幕这五年没真正黑过。手艺顶级,却一直在执行别人的路线图;好工资,配一个看得见的天花板。副业是一座才华横溢的半成品坟场,量化账户跑了五年模拟盘,实盘那道闸,一次没开。</p>
+        <p class="punch">2031 —— 你过得「不错」。而「不错」,是你这种人<b>最贵</b>的结局。</p></div>
+      <div class="branch branch-change"><span class="branch-flag">改变 · 做完一件,没走开</span>
+        <p class="vignette">你在闹钟之前醒,笔记本是合着的,第一个念头是你自己的。因为一件真正做完、并且撑下去的事,你被人记住了,也有了能走的底气。坟场清空:一个活着,其余的你亲手、平静地关掉 —— 你终于学会给事情收尾。</p>
+        <p class="punch">2031 —— 「探索ing」,终于有了它的<b>「完成」</b>。</p></div>
+    </div>
+  </article>
+
+  <article class="fork" data-state="still">
+    <div class="fork-head"><span class="fork-num">02</span><h3>专注 <span class="fork-tag">Focus</span></h3></div>
+    <p class="fork-q">同一段精力,摊到十处,还是压到一处。</p>
+    <svg class="rail" viewBox="0 0 320 44" preserveAspectRatio="none"><circle class="origin" cx="8" cy="22" r="4"/><path class="ln ln-change" d="M12,22 C130,22 150,7 312,7"/><path class="ln ln-still" d="M12,22 C130,22 150,37 312,37"/><circle class="end end-change" cx="312" cy="7" r="3.5"/><circle class="end end-still" cx="312" cy="37" r="3.5"/></svg>
+    <div class="toggle"><button class="active" data-target="still">不动</button><button data-target="change">改变</button></div>
+    <div class="branches">
+      <div class="branch branch-still"><span class="branch-flag">不动 · 同时养十个</span>
+        <p class="vignette">你同时养着内容、缝隙雷达、商家重做、量化,和脑子里的下一个。每一个都到 0.8,每一个都聪明,每一个都差最后一口气。精力像水,均匀地洇进十块海绵 —— 哪块都没湿透。</p>
+        <p class="punch">2031 —— 同龄人里你最博学,也最没有一件能指着说「<b>这是我做的</b>」。</p></div>
+      <div class="branch branch-change"><span class="branch-flag">改变 · 一次只押一个</span>
+        <p class="vignette">你忍住了。一次只点亮一个,其余熄灯封存,等轮到它。精力像水,全浇在一株上 —— 它长过了你的头顶。深度,是再多博学也买不来的东西。</p>
+        <p class="punch">2031 —— 你换到了<b>深度</b>。代价是十个浅坑,值。</p></div>
+    </div>
+  </article>
+
+  <article class="fork" data-state="still">
+    <div class="fork-head"><span class="fork-num">03</span><h3>公开 <span class="fork-tag">In Public</span></h3></div>
+    <p class="fork-q">做的过程,是藏起来,还是变成内容。</p>
+    <svg class="rail" viewBox="0 0 320 44" preserveAspectRatio="none"><circle class="origin" cx="8" cy="22" r="4"/><path class="ln ln-change" d="M12,22 C130,22 150,7 312,7"/><path class="ln ln-still" d="M12,22 C130,22 150,37 312,37"/><circle class="end end-change" cx="312" cy="7" r="3.5"/><circle class="end end-still" cx="312" cy="37" r="3.5"/></svg>
+    <div class="toggle"><button class="active" data-target="still">不动</button><button data-target="change">改变</button></div>
+    <div class="branches">
+      <div class="branch branch-still"><span class="branch-flag">不动 · 闷头做</span>
+        <p class="vignette">你做东西,但没人看见你做。「探索ing」冻在 2026,一万出头粉丝的化石。做完了,也没有表面积去接住运气 —— 没有人因为看见你,而来找你。</p>
+        <p class="punch">2031 —— 你最好的东西,<b>只有你的硬盘知道</b>。</p></div>
+      <div class="branch branch-change"><span class="branch-flag">改变 · 当众做</span>
+        <p class="vignette">你把过程公开了。亲历、利他、攻略、信息差 —— 你早就给自己拆解透的爆款配方,这次用在了真东西上。账号复活,这次没塌方,因为它背后是真东西在跑。陌生人、机会、邀约,从你看不见的地方来。</p>
+        <p class="punch">2031 —— 别人认识你,<b>先于</b>你开口介绍自己。</p></div>
+    </div>
+  </article>
+
+  <article class="fork" data-state="still">
+    <div class="fork-head"><span class="fork-num">04</span><h3>杠杆 <span class="fork-tag">Leverage</span></h3></div>
+    <p class="fork-q">你赚钱的方式,需不需要你一直在场。</p>
+    <svg class="rail" viewBox="0 0 320 44" preserveAspectRatio="none"><circle class="origin" cx="8" cy="22" r="4"/><path class="ln ln-change" d="M12,22 C130,22 150,7 312,7"/><path class="ln ln-still" d="M12,22 C130,22 150,37 312,37"/><circle class="end end-change" cx="312" cy="7" r="3.5"/><circle class="end end-still" cx="312" cy="37" r="3.5"/></svg>
+    <div class="toggle"><button class="active" data-target="still">不动</button><button data-target="change">改变</button></div>
+    <div class="branches">
+      <div class="branch branch-still"><span class="branch-flag">不动 · 拿小时换钱</span>
+        <p class="vignette">你赚的每一块,都需要你当时坐在那里。停下,收入就停。五年后工资更高了,本质没变:你在拿小时换钱,天花板就是你醒着的小时数。</p>
+        <p class="punch">2031 —— 你很贵,<b>但你不自由</b>。</p></div>
+      <div class="branch branch-change"><span class="branch-flag">改变 · 造一个会自己跑的东西</span>
+        <p class="vignette">你造了一个会自己跑的东西 —— 缝隙雷达跑出来的那个小产品、「探索ing」上那批还在被人收藏的攻略、一套你写完就不用管的自动化。你睡着的时候,它替你工作。第一次,你的收入和你的「在场」脱了钩。</p>
+        <p class="punch">2031 —— 钱没有多到夸张,但有<b>一部分,不再用你的时间换</b>。</p></div>
+    </div>
+  </article>
+
+  <article class="fork" data-state="still">
+    <div class="fork-head"><span class="fork-num">05</span><h3>身体 <span class="fork-tag">The Body</span></h3></div>
+    <p class="fork-q">你优化了一切,除了跑这一切的那台机器。</p>
+    <svg class="rail" viewBox="0 0 320 44" preserveAspectRatio="none"><circle class="origin" cx="8" cy="22" r="4"/><path class="ln ln-change" d="M12,22 C130,22 150,7 312,7"/><path class="ln ln-still" d="M12,22 C130,22 150,37 312,37"/><circle class="end end-change" cx="312" cy="7" r="3.5"/><circle class="end end-still" cx="312" cy="37" r="3.5"/></svg>
+    <div class="toggle"><button class="active" data-target="still">不动</button><button data-target="change">改变</button></div>
+    <div class="branches">
+      <div class="branch branch-still"><span class="branch-flag">不动 · 透支</span>
+        <p class="vignette">25 岁通宵免费,30+ 通宵还利息。你为工作分析了整整一年的运动内容,自己却几乎不动。精力是个一直在漏的桶,你当它取之不尽。</p>
+        <p class="punch">2031 —— 你最聪明的那项资产,<b>在悄悄贬值</b>。</p></div>
+      <div class="branch branch-change"><span class="branch-flag">改变 · 经营</span>
+        <p class="vignette">那块「熬过无聊中段」的肌肉,你用到了身体上 —— 它不挑场景。你也想通了:半夜守着任务,是「信不过自己系统」的症状;系统稳了,你就睡了。</p>
+        <p class="punch">2031 —— 30+ 的你,精力<b>比 25 岁更稳</b>。它是资源,不是燃料。</p></div>
+    </div>
+  </article>
+
+  <article class="fork" data-state="still">
+    <div class="fork-head"><span class="fork-num">06</span><h3>关系 <span class="fork-tag">The People</span></h3></div>
+    <p class="fork-q">那个「先猛烈、后漂走」,对人也是这样吗。</p>
+    <svg class="rail" viewBox="0 0 320 44" preserveAspectRatio="none"><circle class="origin" cx="8" cy="22" r="4"/><path class="ln ln-change" d="M12,22 C130,22 150,7 312,7"/><path class="ln ln-still" d="M12,22 C130,22 150,37 312,37"/><circle class="end end-change" cx="312" cy="7" r="3.5"/><circle class="end end-still" cx="312" cy="37" r="3.5"/></svg>
+    <div class="toggle"><button class="active" data-target="still">不动</button><button data-target="change">改变</button></div>
+    <div class="branches">
+      <div class="branch branch-still"><span class="branch-flag">不动 · 在忙一个东西</span>
+        <p class="vignette">让账号「点燃—巅峰—失兴趣—荒废」的那个循环,也在关系里转。朋友维持着,但没有变深。你永远是那个「最近在忙一个东西」的人;身边人慢慢学会:你的注意力,有个室友。</p>
+        <p class="punch">2031 —— 你认识很多人,<b>很少人真的认识此刻的你</b>。</p></div>
+      <div class="branch branch-change"><span class="branch-flag">改变 · 认准了不走</span>
+        <p class="vignette">你看懂了:无聊的中段,才是价值长出来的地方 —— 做项目如此,对人也如此。同一块「熬过新鲜感悬崖」的肌肉,用在了人身上。认准了,不走。</p>
+        <p class="punch">2031 —— 身边人学到的不是「你有个室友」,而是「<b>你这个人,认准了就不走</b>」。</p></div>
+    </div>
+  </article>
+
+  <div class="master"><button id="light-all">把六个都拨过去 →</button><button id="reset-all">全部还原</button></div>
+</div></section>
+
+<!-- ============ TIMELINE ============ -->
+<section class="lead reveal" id="s-time"><div class="wrap">
+  <div class="section-tag">第二层 · 时间的复利</div>
+  <h2>五年快照,只骗了你一半。</h2>
+  <p>真相不在某一个 2031 的早晨,真相在<b>两条线分开的速度</b>里。现在把上面六个拨杆<b>当成同一个决定</b>,然后把时间一路拉满 —— 看同一个你,在两条线上,十年后变成谁。</p>
+</div></section>
+
+<section class="timeline"><div class="wrap">
+  <div class="horizons" id="horizons"></div>
+
+  <svg class="diverge" viewBox="0 0 800 350" preserveAspectRatio="xMidYMid meet">
+    <line class="axis" x1="40" y1="312" x2="770" y2="312"/>
+    <text class="note" x="44" y="34">↑ 越来越像「你想成为的那个人」</text>
+    <path class="gap" id="gapArea" d="M60,250 L230,240 L400,198 L570,130 L740,55 L740,283 L570,264 L400,256 L230,248 L60,250 Z"/>
+    <path class="c-still"  d="M60,250 L230,248 L400,256 L570,264 L740,283"/>
+    <path class="c-change" d="M60,250 L230,240 L400,198 L570,130 L740,55"/>
+    <text class="ann" x="600" y="300">不动线</text>
+    <text class="ann-am" x="610" y="48">改变线</text>
+    <text class="note" x="150" y="232">↑ 这一年,几乎重合</text>
+    <line class="mk-line" id="mkLine" x1="60" y1="20" x2="60" y2="312"/>
+    <circle class="mk-still" id="mkStill" cx="60" cy="250" r="5"/>
+    <circle class="mk-change" id="mkChange" cx="60" cy="250" r="5.5"/>
+    <text class="xl" x="60"  y="332" text-anchor="middle" data-xl="0">2026</text>
+    <text class="xl" x="230" y="332" text-anchor="middle" data-xl="1">2027</text>
+    <text class="xl" x="400" y="332" text-anchor="middle" data-xl="2">2029</text>
+    <text class="xl" x="570" y="332" text-anchor="middle" data-xl="3">2031</text>
+    <text class="xl" x="740" y="332" text-anchor="middle" data-xl="4">2036</text>
+  </svg>
+
+  <div class="stage">
+    <div class="col still"><div class="cap">不动线 · 现状继续</div><div class="body" id="colStill"></div></div>
+    <div class="col change"><div class="cap">改变线 · 拨过去之后</div><div class="body" id="colChange"></div></div>
+  </div>
+  <p class="tl-caption" id="tlCaption"></p>
+</div></section>
+
+<!-- ============ DOMINO ============ -->
+<section class="lead reveal" id="s-domino"><div class="wrap">
+  <div class="section-tag">第三层 · 第一块多米诺</div>
+  <h2>「改变线」不从改变开始。<br>它从一个<span class="am">无聊的、今晚就能做的</span>动作开始。</h2>
+  <p>假设你信了。接下来 90 天,最可能真实发生的样子 —— 包括那个杀死过你每一个项目的地方。</p>
+</div></section>
+
+<section class="domino"><div class="wrap"><div class="steps">
+  <div class="step warm"><span class="node"></span>
+    <div class="wk">第 1 周</div><h4>选一个,封存四个</h4>
+    <p>最难的不是开始,是<b style="color:var(--ink)">关掉</b>。把另外四个项目写下来、封存 ——「封存,不是放弃」。一次只准一支枪上膛。你会浑身难受,因为你最爱的,就是「还有四个可能性」摊在桌上的那种感觉。</p></div>
+  <div class="step warm"><span class="node"></span>
+    <div class="wk">第 2–3 周</div><h4>发出最小的、有点难为情的真东西</h4>
+    <p>不是宏大版本,是那个让你脸微微发烫的 v0.1 —— 一个真人能用、能买的最小实物。然后做一件你五年没做的事:<b style="color:var(--ink)">把做的过程公开</b>。你早就拆透的那套配方,这次对着真东西用。</p></div>
+  <div class="step cliff"><span class="node"></span>
+    <div class="wk">第 3–4 周 · 关键</div><h4>无聊悬崖</h4>
+    <p>新鲜感没了。东西还没开始回报你。一个闪闪发光的新点子,准时出现了 —— 它总会。<b style="color:var(--red)">这一刻,是过去每一个项目死掉的地方。</b></p>
+    <span class="tagline">整局游戏,浓缩在这一个动作里:别打开那个新标签页。留下。</span></div>
+  <div class="step"><span class="node"></span>
+    <div class="wk">第 5–8 周</div><h4>平坦的中段</h4>
+    <p>没有掌声,数据很难看。你按表继续发、继续做,哪怕每天都觉得没意义。这是复利在地底下扎根、地面上什么都看不见的时期。绝大多数放弃,发生在这里 —— 不是因为失败,是因为<b style="color:var(--ink)">没有反馈</b>。</p></div>
+  <div class="step warm"><span class="node"></span>
+    <div class="wk">第 9–12 周</div><h4>第一个外部信号</h4>
+    <p>一个陌生人买了。一条评论说「这个帮到我了」。一封你没料到的私信。小得可怜 —— 但这是那座坟场五年都没给过你的东西:<b style="color:var(--amber-bright)">真实世界的回声</b>。闭环第一次合上了。从这里开始,它会自己转。</p></div>
+</div></div></section>
+
+<!-- ============ DEEPEST ============ -->
+<section class="deepest" id="s-deep"><div class="wrap">
+  <div class="section-tag">第四层 · 最深的那根线</div>
+  <div class="big-ing">探索<span class="ing">ing</span><span class="cur"></span></div>
+  <div class="sub">现在进行时 · 永远在路上 · 永远还没到</div>
+  <p>把六个拨杆都拨过去,你会发现它们底下,还连着<b>同一根线</b>。它不是「完成力」—— 完成力只是症状。最底下那根线,是一个<b>关于你自己的故事</b>,你一直悄悄对自己讲的那个。它的名字,就写在你账号的后缀里。</p>
+  <p>「探索ing」是一个<span class="am">安全</span>的身份。一个探索者,被允许不抵达;一个「还在做」的项目,永远是一个「可能很伟大」的项目 —— 它还没被现实检验过,还没在众人面前失手过。只要它停在弹药库里,它就还是完美的。</p>
+  <p class="key">开枪,是要冒一个你最怕的险:<br><span class="am">万一,它只是还行呢?</span></p>
+  <p>所以你不停地开新的头。不是因为懒 —— 你是我见过最勤奋的人之一。是因为每一个崭新的开始,都让你重新变回「无限潜力」;而每一次完成,都把你缩小成「一件具体的、可以被评判的东西」。</p>
+  <p class="key">长大,某种意义上,就是这一笔交易 ——<br>用<span class="am">无限的潜力</span>,换<span class="am">一件真实的东西</span>。</p>
+  <p>「探索ing」保护了你十年。它的代价是:十年里,没有一样东西,真的变成了现实 —— 包括你。</p>
+  <p>改变线上的那个你,做了一件很小、很可怕的事:他让那个 <b class="am">-ing</b>,停了一次。他没有停止探索 —— 他只是,允许某一次探索,<b class="am">抵达</b>。</p>
+</div></section>
+
+<!-- ============ SYNTHESIS ============ -->
+<section class="synth"><div class="wrap">
+  <p class="big">六个拨杆,一个根变量,<br>底下是<span class="am">一个故事</span>。</p>
+  <div class="chain">
+    <span class="node">六个变量</span><span class="arr">→</span>
+    <span class="node">一块肌肉<br><small style="opacity:.7">完成力</small></span><span class="arr">→</span>
+    <span class="node am">一个故事<br><small style="opacity:.7">探索ing 要不要抵达</small></span>
+  </div>
+  <p>所以你不必同时改六件事,也不必改性格。改最底下那一件 —— 让那个 -ing 抵达一次 —— 其余五扇门,会自己开一条缝。而它在时间里<b>复利</b>:第一年你几乎看不出差别(这是最难的),第十年,差的已经不是几个项目,是两个不同的人。</p>
+  <div class="finale-secret"><div class="box">
+    <p>你刚刚把六个都拨了过去 —— 这正是整件事的隐喻。</p>
+    <p>现实里也一样:不用一次拨完。<b>先拨第一个。让它,熬过第三周。</b></p>
+  </div></div>
+</div></section>
+
+<!-- ============ CLOSING ============ -->
+<section class="closing"><div class="wrap">
+  <div class="kicker">十年后那个早晨,是今天这个决定提前写好的</div>
+  <p class="line">挑一件事,在它第一次让你觉得「没意思了」的那天 —— <em>别走</em>。</p>
+  <p class="coda">你不需要更聪明、更努力、更有钱 —— 这些你都够了。你只需要,让那个 -ing,<b>抵达一次</b>。看它怎么,把剩下的一切重写。</p>
+  <p class="coda">两条线,都从今天这个有点累的星期二出发。同一个你。唯一的岔路口,是一个行为 —— 在第三周,留,还是走。</p>
+</div></section>
+
+<!-- ============ COMMITMENT ============ -->
+<section class="commit" id="s-vow"><div class="wrap reveal">
+  <div class="section-tag">现在 · 你的第一枪</div>
+  <p class="q">别让它停在这页纸上。<br>如果今晚只能给<span class="am">一支枪</span>上膛 —— 你选哪一把?</p>
+  <p class="hint">不是问你最想做哪个。是问:你愿意陪它熬过第三周那道无聊悬崖的,是哪一个。选一个,其余四把,封存。</p>
+  <div class="chips" id="chips">
+    <button class="chip" data-k="radar">小红书缝隙雷达</button>
+    <button class="chip" data-k="merchant">商家重做获客</button>
+    <button class="chip" data-k="quant">quant-lab 上实盘</button>
+    <button class="chip" data-k="explore">重启「探索ing」</button>
+    <button class="chip" data-k="custom">还有别的…</button>
+  </div>
+  <div class="chip-input" id="chipInput">
+    <input id="customGun" type="text" placeholder="写下那一把枪的名字" maxlength="40">
+    <button id="customGo">就它</button>
+  </div>
+  <div class="vow" id="vow"><div class="card">
+    <div class="stamp">一个约定 · 不是一个计划</div>
+    <div class="gun" id="vowGun"></div>
+    <ol>
+      <li>这一周,把其余四把枪写下来、锁进抽屉 ——「<b>封存,不是放弃</b>」。</li>
+      <li>两周内,发出它最小、最难为情的 <b>v0.1</b> —— 一个真人能用、能买的版本。然后,把做的过程公开。</li>
+      <li class="cliff">第 3–4 周,新点子会来敲门 —— 它一定会。<b>别开门。</b>这一关,就是整局游戏。</li>
+      <li>第 5–12 周,在没有掌声的平坦里按表继续,直到等来<b>第一个陌生人的回声</b>。</li>
+    </ol>
+    <div class="seal" id="vowSeal"></div>
+  </div></div>
+  <div class="sig">未来传记作者 · 写于 2026.06.16 的那个早晨 —— 你醒来、屏幕还亮着的时候。<br>剩下的,是你自己的事了。</div>
+</div></section>
+
+<script>
+(function(){
+  /* ---- forks ---- */
+  var forks = Array.prototype.slice.call(document.querySelectorAll('.fork'));
+  function setState(card, t){ card.dataset.state=t; card.querySelectorAll('.toggle button').forEach(function(b){ b.classList.toggle('active', b.dataset.target===t); }); }
+  function checkAwakened(){ var all = forks.length>0 && forks.every(function(c){return c.dataset.state==='change';}); document.body.classList.toggle('awakened', all); }
+  forks.forEach(function(card){ card.querySelectorAll('.toggle button').forEach(function(btn){ btn.addEventListener('click', function(){ setState(card, btn.dataset.target); checkAwakened(); }); }); });
+  var la=document.getElementById('light-all'), ra=document.getElementById('reset-all');
+  if(la) la.addEventListener('click', function(){ forks.forEach(function(c){setState(c,'change');}); checkAwakened(); });
+  if(ra) ra.addEventListener('click', function(){ forks.forEach(function(c){setState(c,'still');}); checkAwakened(); });
+
+  /* ---- timeline ---- */
+  var XS = [60,230,400,570,740];
+  var STILL_Y = [250,248,256,264,283];
+  var CHANGE_Y = [250,240,198,130,55];
+  var H = [
+    { yr:'2026', lb:'今天', same:true,
+      still:'五个上了膛的项目。一面空的靶墙。「探索ing」刚刚塌方。devbox 上挂着昨晚没看完的任务。',
+      change:'五个上了膛的项目。一面空的靶墙。「探索ing」刚刚塌方。devbox 上挂着昨晚没看完的任务。',
+      cap:'此刻,两条线是<b>同一条</b> —— 岔路口还没分开。把时间往后拨 →' },
+    { yr:'2027', lb:'+1 年',
+      still:'还是那五个,又多了第六个新点子。账号还是化石,工资涨了一点。你对自己说:「今年也没差到哪去。」',
+      change:'你只交付了一个小东西。没人鼓掌,你甚至怀疑值不值。但有件事变了 —— 你第一次尝到「做完」的肌肉记忆。',
+      cap:'这一年,两条线<b>几乎看不出差别</b>。这正是最难的地方:回报是后置的,而戒断的痛是即时的。大多数人,在这里掉头。' },
+    { yr:'2029', lb:'+3 年',
+      still:'同龄人里开始有人有了「代表作」。你还在「准备做个大的」。一股隐隐的焦虑升起来,你用「我在憋大招」把它压回去。',
+      change:'那个小东西活过了三年,长出了自己的根:一小群真实用户、一点真实收入、一点真实名声。你开了第二个 —— 这次快得多,你已经见过终点。',
+      cap:'第三年,缝裂成了沟。差别<b>第一次,肉眼可见</b>。' },
+    { yr:'2031', lb:'+5 年',
+      still:'一座才华横溢的半成品坟场,配一份好工资。你开始算那道算术题:「要是当初,把其中一个做完……」',
+      change:'一个活着的东西、一个会自己跑的引擎、和一份能走的底气。「探索ing」复活了,这一次,没有塌方。',
+      cap:'五年 —— 这就是你看过的那张快照。但它只是<b>中途</b>,不是终点。' },
+    { yr:'2036', lb:'+10 年',
+      still:'三十五岁。技术依然顶级,你成了团队里那个「什么都懂、却说不清做过什么」的资深。十年前那五个点子,有三个被别人做成了 —— 你在信息流里刷到,胃里一沉。<span class="sub">你没有失败。你只是从未开始 —— 这比失败更难捱:失败至少证明你来过。</span>',
+      change:'三十五岁。你有一身别人指得出来的作品。你不再用「潜力」形容自己 —— 那是二十几岁的词。你说「我做过」。<span class="sub">十年复利,最重的不在钱上,在这件事上:你成了一个说到做到的人 —— 对别人,也对自己。</span>',
+      cap:'十年。差的已经不是几个项目,是<b>两个不同的人</b>。其中一个,现在还来得及选。' }
+  ];
+  var hz=document.getElementById('horizons');
+  var colS=document.getElementById('colStill'), colC=document.getElementById('colChange');
+  var capEl=document.getElementById('tlCaption');
+  var mkLine=document.getElementById('mkLine'), mkS=document.getElementById('mkStill'), mkC=document.getElementById('mkChange');
+  var stageS=colS.parentNode, stageC=colC.parentNode;
+  var xls=document.querySelectorAll('.diverge .xl');
+
+  H.forEach(function(h,i){
+    var b=document.createElement('button');
+    b.innerHTML='<span class="yr">'+h.yr+'</span><span class="lb">'+h.lb+'</span>';
+    b.addEventListener('click', function(){ select(i); });
+    hz.appendChild(b);
+  });
+  function select(i){
+    var h=H[i];
+    colS.innerHTML=h.still; colC.innerHTML=h.change; capEl.innerHTML=h.cap;
+    stageS.classList.toggle('same', !!h.same); stageC.classList.toggle('same', !!h.same);
+    mkLine.setAttribute('x1', XS[i]); mkLine.setAttribute('x2', XS[i]);
+    mkS.setAttribute('cx', XS[i]); mkS.setAttribute('cy', STILL_Y[i]);
+    mkC.setAttribute('cx', XS[i]); mkC.setAttribute('cy', CHANGE_Y[i]);
+    hz.querySelectorAll('button').forEach(function(b,bi){ b.classList.toggle('active', bi===i); });
+    xls.forEach(function(t,ti){ t.classList.toggle('on', ti===i); });
+  }
+  select(0);
+})();
+
+(function(){
+  /* progress bar */
+  var pg=document.getElementById('progress');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight - h.clientHeight;
+    var p=max>0 ? h.scrollTop/max : 0;
+    if(pg) pg.style.width=(Math.max(0,Math.min(1,p))*100)+'%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* section nav */
+  var nav=document.getElementById('nav');
+  if(nav){
+    var links=Array.prototype.slice.call(nav.querySelectorAll('a'));
+    links.forEach(function(a){
+      a.addEventListener('click', function(){
+        var el=document.getElementById(a.dataset.go);
+        if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    });
+    var ids=links.map(function(a){return a.dataset.go;});
+    function highlight(){
+      var y=window.scrollY + window.innerHeight*0.4, cur=ids[0];
+      ids.forEach(function(id){ var el=document.getElementById(id); if(el && el.offsetTop<=y) cur=id; });
+      links.forEach(function(a){ a.classList.toggle('on', a.dataset.go===cur); });
+    }
+    window.addEventListener('scroll', highlight, {passive:true});
+    highlight();
+  }
+
+  /* reveal — robust: scroll-driven (never leaves a section hidden), IO as enhancement */
+  var reveals=Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  function revealCheck(){ reveals.forEach(function(el){ if(!el.classList.contains('in') && el.getBoundingClientRect().top < window.innerHeight*0.9) el.classList.add('in'); }); }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:0, rootMargin:'0px 0px -10% 0px'});
+    reveals.forEach(function(el){ io.observe(el); });
+  }
+  window.addEventListener('scroll', revealCheck, {passive:true});
+  window.addEventListener('resize', revealCheck);
+  revealCheck();
+
+  /* commitment device */
+  var GUNS={ radar:'「小红书缝隙雷达」', merchant:'「商家重做获客」', quant:'「quant-lab 上实盘」', explore:'重启「探索ing」' };
+  var chips=document.getElementById('chips'), chipInput=document.getElementById('chipInput');
+  var vow=document.getElementById('vow'), vowGun=document.getElementById('vowGun'), vowSeal=document.getElementById('vowSeal');
+  function seal(name){
+    vowGun.innerHTML='好。这一枪,瞄准 <b>'+name+'</b>。其余四把,封存。';
+    vowSeal.innerHTML='十年后那条改变线,就是从今晚这一选,开始画的。<span class="date">立于 2026.06.17 · 把这张卡截图,贴在你每天会看见的地方</span>';
+    vow.classList.add('show');
+    setTimeout(function(){ try{ vow.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){} }, 140);
+  }
+  if(chips){
+    chips.querySelectorAll('.chip').forEach(function(c){
+      c.addEventListener('click', function(){
+        chips.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on', x===c);});
+        if(c.dataset.k==='custom'){ chipInput.classList.add('show'); var ci=document.getElementById('customGun'); if(ci) ci.focus(); vow.classList.remove('show'); }
+        else { chipInput.classList.remove('show'); seal(GUNS[c.dataset.k]); }
+      });
+    });
+    var go=document.getElementById('customGo'), inp=document.getElementById('customGun');
+    function customSeal(){ var v=(inp&&inp.value||'').trim(); if(v) seal('「'+v+'」'); }
+    if(go) go.addEventListener('click', customSeal);
+    if(inp) inp.addEventListener('keydown', function(e){ if(e.key==='Enter') customSeal(); });
+  }
+})();
+</script>
+</body>
+</html>
